@@ -26,6 +26,21 @@ def invalid_constant(value):
     raise ValueError(f'not JSON: {value}')
 
 
+def check_query(method, path, op, raw):
+    request = urlsplit(raw)
+    require(method == 'GET' and request.path == path, 'incorrect example route')
+    params = {p['name']: p for p in op['parameters'] if p['in'] == 'query'}
+    values = parse_qs(request.query, keep_blank_values=True)
+    require(set(values) <= params.keys(), 'unknown query field')
+    for name, param in params.items():
+        require(not param.get('required') or name in values, f'missing {name}')
+        if name in values:
+            schema = param['schema']
+            require(len(values[name]) == 1, f"duplicate scalar query parameter: {name}")
+            value = values[name][0]
+            Draft202012Validator(schema).validate(int(value) if schema['type'] == 'integer' else value)
+
+
 def main():
     text = (ROOT / 'README.md').read_text(encoding='utf-8')
     spec = yaml.safe_load((ROOT / 'openapi.yaml').read_text(encoding='utf-8'))
@@ -62,17 +77,14 @@ def main():
             source = op['responses']['2XX'] if 'success' in payload else op['requestBody']
             check(source['content']['application/json']['schema'], payload)
         for raw in re.findall(r'^GET (/\S+)$', section, re.M):
-            request = urlsplit(raw)
-            require(method == 'GET' and request.path == path, 'incorrect example route')
-            params = {p['name']: p for p in op['parameters'] if p['in'] == 'query'}
-            values = parse_qs(request.query, keep_blank_values=True)
-            require(set(values) <= params.keys(), 'unknown query field')
-            for name, param in params.items():
-                require(not param.get('required') or name in values, f'missing {name}')
-                if name in values:
-                    schema = param['schema']
-                    value = values[name][0]
-                    check(schema, int(value) if schema['type'] == 'integer' else value)
+            check_query(method, path, op, raw)
+    try:
+        check_query('GET', '/api/v1/recipes', paths['/api/v1/recipes']['get'],
+                    '/api/v1/recipes?page=1&page=bad')
+    except ValueError as exc:
+        require('duplicate scalar' in str(exc), 'wrong query error')
+    else:
+        raise ValueError('duplicate page silently accepted')
     for name, bad in [('PatchRecipe', {}), ('CreateRecipe', {'name': 'abc'}),
                       ('ReplaceReview', {'rating': 6}), ('Toggle', {'user_identifier': 'demo'})]:
         require(not Draft202012Validator(schemas[name]).is_valid(bad), f'accepted invalid {name}')

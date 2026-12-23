@@ -4,6 +4,19 @@ Dokumentasi saja, tanpa implementasi server atau persyaratan hosting. [OpenAPI 3
 
 [Resep](#recipes) · [Ulasan](#reviews) · [Favorit](#favorites) · [Unggah](#upload) · [Validasi offline](#validasi-offline)
 
+## Cara membaca kontrak
+
+```mermaid
+flowchart LR
+  M[Contoh Markdown] --> V[Validator offline]
+  O[OpenAPI 3.1] --> V
+  O --> L[Redocly lint]
+  V --> C[GitHub Actions]
+  L --> C
+```
+
+Mulai dari [contoh resep](#recipes) untuk request dan respons. Gunakan [spesifikasi](openapi.yaml) untuk tipe, enum, format UUID, dan field wajib. Diagram menjelaskan pipeline dokumentasi, bukan topologi server.
+
 ## Cakupan dan asumsi
 
 13 operasi pada 7 path. `id` dan `recipe_id` di path wajib; keduanya UUID berdasarkan contoh lama. Format path menggunakan `{id}` seperti OpenAPI. `user_identifier` adalah parameter aplikasi, bukan bukti autentikasi. Header autentikasi, batas pagination, satuan waktu persiapan, serta kode HTTP persis belum dikonfirmasi. Contoh sukses dikelompokkan sebagai `2XX` dan kegagalan sebagai `4XX`/`default` di spesifikasi; 400 untuk input salah dan 404 untuk ID tidak ditemukan hanya ilustrasi. Jangan mengasumsikan body DELETE selalu tersedia. `security: []` hanya menggambarkan contoh tanpa kredensial; autentikasi server **tidak diketahui**. Sumber tidak mencantumkan lisensi; peringatan lint `info-license` sengaja dilaporkan, bukan diabaikan oleh konfigurasi.
@@ -27,6 +40,12 @@ npx --yes @redocly/cli@2.11.1 lint openapi.yaml
 
 Validator memeriksa semua contoh JSON, bentuk request/response, rute dan parameter tanpa mengakses API. Hasil normal: `16 JSON examples; 13 operations; 7 paths; OpenAPI valid`.
 
+
+### Troubleshooting
+
+- `duplicate scalar query parameter`: sertakan satu nilai per parameter, bukan beberapa `page` atau `limit`.
+- `ValidationError`: periksa tipe, UUID, field wajib, dan apakah contoh adalah body input atau envelope respons. Jalankan kembali validator sesudah mengubah Markdown **dan** OpenAPI.
+- Validator tidak memerlukan URL layanan, API key, atau data pengguna. Domain `.invalid` tidak dapat digunakan untuk request nyata.
 
 ## Base URL
 `https://api.example.invalid` (placeholder; gunakan hanya alamat yang telah dikonfirmasi pemilik API).
