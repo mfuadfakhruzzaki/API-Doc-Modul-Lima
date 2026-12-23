@@ -1,0 +1,912 @@
+openapi: 3.1.0
+info:
+  title: Modul Lima — Recipe API
+  version: 0.1.0
+  description: Documentation-only draft. No security scheme is specified in the supplied
+    examples. Anonymous requests are an example assumption, not an assertion of access.
+    Status codes, response bodies and authentication have not been verified against
+    a server.
+servers:
+- url: https://api.example.invalid
+paths:
+  /api/v1/recipes:
+    get:
+      operationId: listRecipes
+      summary: List recipes
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 10
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - makanan
+          - minuman
+      - name: difficulty
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - mudah
+          - sedang
+          - sulit
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: sort_by
+        in: query
+        required: false
+        schema:
+          type: string
+          default: created_at
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      responses:
+        2XX:
+          description: Success; exact status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipePage'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createRecipe
+      summary: Create recipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRecipe'
+      responses:
+        2XX:
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/recipes/{id}:
+    get:
+      operationId: getRecipe
+      summary: Get recipe
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        2XX:
+          description: Success; exact status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeResponse'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: replaceRecipe
+      summary: Replace recipe
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceRecipe'
+      responses:
+        2XX:
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: patchRecipe
+      summary: Patch recipe
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchRecipe'
+      responses:
+        2XX:
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteRecipe
+      summary: Delete recipe
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        2XX:
+          description: Success; exact status unverified
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/recipes/{recipe_id}/reviews:
+    get:
+      operationId: listReviews
+      summary: List reviews
+      parameters:
+      - name: recipe_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        2XX:
+          description: Success; exact status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reviews'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createReview
+      summary: Create review
+      parameters:
+      - name: recipe_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReview'
+      responses:
+        2XX:
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/reviews/{id}:
+    put:
+      operationId: replaceReview
+      summary: Replace review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceReview'
+      responses:
+        2XX:
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteReview
+      summary: Delete review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        2XX:
+          description: Success; exact status unverified
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/favorites:
+    get:
+      operationId: listFavorites
+      summary: List favorites
+      parameters:
+      - name: user_identifier
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        2XX:
+          description: Success; exact status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeList'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/favorites/toggle:
+    post:
+      operationId: toggleFavorite
+      summary: Toggle favorite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Toggle'
+      responses:
+        2XX:
+          description: Success; exact status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToggleResponse'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/upload:
+    post:
+      operationId: uploadImage
+      summary: Upload image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Image'
+      responses:
+        2XX:
+          description: Success; exact status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Uploaded'
+        default:
+          description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Success:
+      type: object
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+        data: {}
+      required:
+      - success
+      - data
+    Error:
+      type: object
+      properties:
+        success:
+          const: false
+        message:
+          type: string
+        error:
+          type: string
+      required:
+      - success
+      - message
+    Recipe:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 200
+        category:
+          type: string
+          enum:
+          - makanan
+          - minuman
+        description:
+          type: string
+        image_url:
+          type: string
+          format: uri
+        prep_time:
+          type: integer
+          minimum: 0
+        cook_time:
+          type: integer
+          minimum: 0
+        servings:
+          type: integer
+          minimum: 1
+        difficulty:
+          type: string
+          enum:
+          - mudah
+          - sedang
+          - sulit
+        is_featured:
+          type: boolean
+        ingredients:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              quantity:
+                type: string
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              step_number:
+                type: integer
+                minimum: 1
+              instruction:
+                type: string
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        average_rating:
+          type: number
+        review_count:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - name
+      - category
+    RecipeResponse:
+      type: object
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Recipe'
+      required:
+      - success
+      - data
+    RecipeList:
+      type: object
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recipe'
+      required:
+      - success
+      - data
+    RecipePage:
+      type: object
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recipe'
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              minimum: 1
+            limit:
+              type: integer
+              minimum: 1
+            total:
+              type: integer
+              minimum: 0
+            total_pages:
+              type: integer
+              minimum: 0
+          required:
+          - page
+          - limit
+          - total
+          - total_pages
+      required:
+      - success
+      - data
+      - pagination
+    CreateRecipe:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 200
+        category:
+          type: string
+          enum:
+          - makanan
+          - minuman
+        description:
+          type: string
+        image_url:
+          type: string
+          format: uri
+        prep_time:
+          type: integer
+          minimum: 0
+        cook_time:
+          type: integer
+          minimum: 0
+        servings:
+          type: integer
+          minimum: 1
+        difficulty:
+          type: string
+          enum:
+          - mudah
+          - sedang
+          - sulit
+        is_featured:
+          type: boolean
+        ingredients:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              quantity:
+                type: string
+          minItems: 1
+        steps:
+          type: array
+          items:
+            type: string
+          minItems: 1
+      required:
+      - name
+      - category
+      - ingredients
+      - steps
+    ReplaceRecipe:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 200
+        category:
+          type: string
+          enum:
+          - makanan
+          - minuman
+        description:
+          type: string
+        image_url:
+          type: string
+          format: uri
+        prep_time:
+          type: integer
+          minimum: 0
+        cook_time:
+          type: integer
+          minimum: 0
+        servings:
+          type: integer
+          minimum: 1
+        difficulty:
+          type: string
+          enum:
+          - mudah
+          - sedang
+          - sulit
+        is_featured:
+          type: boolean
+        ingredients:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              quantity:
+                type: string
+          minItems: 1
+        steps:
+          type: array
+          items:
+            type: string
+          minItems: 1
+      required:
+      - name
+      - category
+      - description
+      - image_url
+      - prep_time
+      - cook_time
+      - servings
+      - difficulty
+      - is_featured
+      - ingredients
+      - steps
+    PatchRecipe:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 200
+        category:
+          type: string
+          enum:
+          - makanan
+          - minuman
+        description:
+          type: string
+        image_url:
+          type: string
+          format: uri
+        prep_time:
+          type: integer
+          minimum: 0
+        cook_time:
+          type: integer
+          minimum: 0
+        servings:
+          type: integer
+          minimum: 1
+        difficulty:
+          type: string
+          enum:
+          - mudah
+          - sedang
+          - sulit
+        is_featured:
+          type: boolean
+        ingredients:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              quantity:
+                type: string
+          minItems: 1
+        steps:
+          type: array
+          items:
+            type: string
+          minItems: 1
+      minProperties: 1
+      additionalProperties: false
+    CreateReview:
+      type: object
+      properties:
+        user_identifier:
+          type: string
+          minLength: 1
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 500
+      required:
+      - user_identifier
+      - rating
+    ReplaceReview:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 500
+      required:
+      - rating
+    Reviews:
+      type: object
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              created_at:
+                type: string
+                format: date-time
+              updated_at:
+                type: string
+                format: date-time
+              recipe_id:
+                type: string
+                format: uuid
+              user_identifier:
+                type: string
+                minLength: 1
+              rating:
+                type: integer
+                minimum: 1
+                maximum: 5
+              comment:
+                type: string
+                maxLength: 500
+            required:
+            - recipe_id
+            - rating
+            - user_identifier
+      required:
+      - success
+      - data
+    Toggle:
+      type: object
+      properties:
+        recipe_id:
+          type: string
+          format: uuid
+        user_identifier:
+          type: string
+          minLength: 1
+      required:
+      - recipe_id
+      - user_identifier
+    ToggleResponse:
+      type: object
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            is_favorited:
+              type: boolean
+          required:
+          - is_favorited
+      required:
+      - success
+      - data
+    Image:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+          description: Max 5 MB; .jpg, .jpeg, .png, .webp
+      required:
+      - image
+    Uploaded:
+      type: object
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            url:
+              type: string
+              format: uri
+            filename:
+              type: string
+          required:
+          - url
+          - filename
+      required:
+      - success
+      - data
+security: []
+x-authentication-status: unknown; no credentials modeled in documentation examples

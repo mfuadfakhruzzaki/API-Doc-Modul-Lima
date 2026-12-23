@@ -1,52 +1,97 @@
-## 📖 API Documentation
+# Modul Lima — API resep
 
-### **Base URL**
-`https://modlima.fuadfakhruz.id`
+Dokumentasi saja, tanpa implementasi server atau persyaratan hosting. [OpenAPI 3.1](openapi.yaml) adalah transkripsi kontrak, bukan hasil pengujian server. Contoh menggunakan data fiktif; tidak ada request yang dijalankan oleh validator.
 
-### **Response Format**
+[Resep](#recipes) · [Ulasan](#reviews) · [Favorit](#favorites) · [Unggah](#upload) · [Validasi offline](#validasi-offline)
 
-#### Success Response:
+## Cara membaca kontrak
+
+```mermaid
+flowchart LR
+  M[Contoh Markdown] --> V[Validator offline]
+  O[OpenAPI 3.1] --> V
+  O --> L[Redocly lint]
+  V --> C[GitHub Actions]
+  L --> C
+```
+
+Mulai dari [contoh resep](#recipes) untuk request dan respons. Gunakan [spesifikasi](openapi.yaml) untuk tipe, enum, format UUID, dan field wajib. Diagram menjelaskan pipeline dokumentasi, bukan topologi server.
+
+## Cakupan dan asumsi
+
+13 operasi pada 7 path. `id` dan `recipe_id` di path wajib; keduanya UUID berdasarkan contoh lama. Format path menggunakan `{id}` seperti OpenAPI. `user_identifier` adalah parameter aplikasi, bukan bukti autentikasi. Header autentikasi, batas pagination, satuan waktu persiapan, serta kode HTTP persis belum dikonfirmasi. Contoh sukses dikelompokkan sebagai `2XX` dan kegagalan sebagai `4XX`/`default` di spesifikasi; 400 untuk input salah dan 404 untuk ID tidak ditemukan hanya ilustrasi. Jangan mengasumsikan body DELETE selalu tersedia. `security: []` hanya menggambarkan contoh tanpa kredensial; autentikasi server **tidak diketahui**. Sumber tidak mencantumkan lisensi; peringatan lint `info-license` sengaja dilaporkan, bukan diabaikan oleh konfigurasi.
+
+| Kelompok | Metode dan path relatif terhadap `/api/v1` | Input wajib |
+|---|---|---|
+| Recipes | GET, POST `/recipes`; GET, PUT, PATCH, DELETE `/recipes/{id}` | POST: name, category, ingredients, steps. PUT: seluruh field contoh POST. PATCH: satu atau lebih field. |
+| Reviews | GET, POST `/recipes/{recipe_id}/reviews`; PUT, DELETE `/reviews/{id}` | POST: user_identifier, rating. PUT: rating. |
+| Favorites | GET `/favorites`; POST `/favorites/toggle` | Query user_identifier; toggle: recipe_id dan user_identifier. |
+| Upload | POST `/upload` | Multipart image, maksimum 5 MB. |
+
+## Validasi offline
+
+Python 3.12 (virtual environment baru) dan Node.js 22+ untuk lint. Instalasi paket membutuhkan jaringan; validasi tidak mengirim request ke server resep:
+
+```sh
+python -m pip install -r requirements.txt
+python -I validate.py
+npx --yes @redocly/cli@2.11.1 lint openapi.yaml
+```
+
+Validator memeriksa semua contoh JSON, bentuk request/response, rute dan parameter tanpa mengakses API. Hasil normal: `16 JSON examples; 13 operations; 7 paths; OpenAPI valid`.
+
+
+### Troubleshooting
+
+- `duplicate scalar query parameter`: sertakan satu nilai per parameter, bukan beberapa `page` atau `limit`.
+- `ValidationError`: periksa tipe, UUID, field wajib, dan apakah contoh adalah body input atau envelope respons. Jalankan kembali validator sesudah mengubah Markdown **dan** OpenAPI.
+- Validator tidak memerlukan URL layanan, API key, atau data pengguna. Domain `.invalid` tidak dapat digunakan untuk request nyata.
+
+## Base URL
+`https://api.example.invalid` (placeholder; gunakan hanya alamat yang telah dikonfirmasi pemilik API).
+
+## Response format
+
+### Success Response:
 
 ```json
 {
   "success": true,
   "message": "Operation successful",
-  "data": { ... }
+  "data": {"id": "00000000-0000-4000-8000-000000000001"}
 }
 ```
 
-#### Error Response:
+### Error Response:
 
 ```json
 {
   "success": false,
-  "message": "Error description",
-  "error": "Detailed error message"
+  "message": "Invalid input",
+  "error": "rating must be between 1 and 5"
 }
 ```
 
-#### Paginated Response:
+### Paginated Response:
 
 ```json
 {
   "success": true,
-  "data": [ ... ],
+  "data": [],
   "pagination": {
     "page": 1,
     "limit": 10,
-    "total": 100,
-    "total_pages": 10
+    "total": 0,
+    "total_pages": 0
   }
 }
 ```
 
-### **Endpoints**
+## Recipes
 
-#### **🍲 Recipes**
+### `GET /api/v1/recipes`
 
-##### `GET /api/v1/recipes`
-
-Get all recipes dengan pagination, search, dan filter.
+Get all recipes dengan pagination, search, dan filter. Parameter berikut opsional. Bentuk response mengikuti contoh paginated di atas; nilai total_pages saat kosong bersifat ilustratif.
 
 **Query Parameters:**
 
@@ -60,11 +105,11 @@ Get all recipes dengan pagination, search, dan filter.
 
 **Example:**
 
-```bash
+```http
 GET /api/v1/recipes?category=makanan&difficulty=mudah&page=1&limit=10
 ```
 
-##### `GET /api/v1/recipes/:id`
+### `GET /api/v1/recipes/{id}`
 
 Get recipe by ID.
 
@@ -75,11 +120,11 @@ Get recipe by ID.
   "success": true,
   "message": "Recipe retrieved successfully",
   "data": {
-    "id": "uuid",
+    "id": "00000000-0000-4000-8000-000000000001",
     "name": "Nasi Goreng",
     "category": "makanan",
-    "description": "...",
-    "image_url": "https://cdn.modlima.fuadfakhruz.id/xxx.jpg",
+    "description": "Nasi goreng dengan telur",
+    "image_url": "https://cdn.example.invalid/xxx.jpg",
     "prep_time": 15,
     "cook_time": 20,
     "servings": 4,
@@ -89,14 +134,14 @@ Get recipe by ID.
     "review_count": 10,
     "ingredients": [
       {
-        "id": "uuid",
+        "id": "00000000-0000-4000-8000-000000000002",
         "name": "Nasi putih",
         "quantity": "500 gram"
       }
     ],
     "steps": [
       {
-        "id": "uuid",
+        "id": "00000000-0000-4000-8000-000000000003",
         "step_number": 1,
         "instruction": "Panaskan minyak..."
       }
@@ -107,7 +152,7 @@ Get recipe by ID.
 }
 ```
 
-##### `POST /api/v1/recipes`
+### `POST /api/v1/recipes`
 
 Create new recipe.
 
@@ -118,7 +163,7 @@ Create new recipe.
   "name": "Nasi Goreng Spesial",
   "category": "makanan",
   "description": "Nasi goreng dengan bumbu khas nusantara",
-  "image_url": "https://cdn.modlima.fuadfakhruz.id/xxx.jpg",
+  "image_url": "https://cdn.example.invalid/xxx.jpg",
   "prep_time": 15,
   "cook_time": 20,
   "servings": 4,
@@ -141,15 +186,15 @@ Create new recipe.
 - `ingredients` - required, min 1 item
 - `steps` - required, min 1 item
 
-##### `PUT /api/v1/recipes/:id`
+### `PUT /api/v1/recipes/{id}`
 
-Update existing recipe (full replacement). All fields are required, same as POST.
+Update existing recipe (full replacement). Use the POST example with all fields present. This stricter PUT requirement follows the original full-replacement note and remains unverified.
 
 **Note:** This replaces the entire recipe including all ingredients and steps.
 
-##### `PATCH /api/v1/recipes/:id`
+### `PATCH /api/v1/recipes/{id}`
 
-Partially update recipe. Only send the fields you want to update.
+Partially update recipe. Send at least one field (assumption). Only send the fields you want to update.
 
 **Request Body Examples:**
 
@@ -165,7 +210,7 @@ Update image URL only:
 
 ```json
 {
-  "image_url": "https://cdn.modlima.fuadfakhruz.id/new-image.jpg"
+  "image_url": "https://cdn.example.invalid/new-image.jpg"
 }
 ```
 
@@ -217,15 +262,15 @@ Update ingredients only:
 - If `ingredients` or `steps` are provided, they will completely replace the old ones
 - Omitted fields will keep their current values
 
-##### `DELETE /api/v1/recipes/:id`
+### `DELETE /api/v1/recipes/{id}`
 
 Delete recipe (cascade delete ingredients, steps, reviews, favorites).
 
 ---
 
-#### **⭐ Reviews**
+## Reviews
 
-##### `GET /api/v1/recipes/:recipe_id/reviews`
+### `GET /api/v1/recipes/{recipe_id}/reviews`
 
 Get all reviews for a recipe.
 
@@ -237,9 +282,9 @@ Get all reviews for a recipe.
   "message": "Reviews retrieved successfully",
   "data": [
     {
-      "id": "uuid",
-      "recipe_id": "uuid",
-      "user_identifier": "user123",
+      "id": "00000000-0000-4000-8000-000000000004",
+      "recipe_id": "00000000-0000-4000-8000-000000000001",
+      "user_identifier": "demo-reader",
       "rating": 5,
       "comment": "Enak banget!",
       "created_at": "2024-01-01T00:00:00Z",
@@ -249,7 +294,7 @@ Get all reviews for a recipe.
 }
 ```
 
-##### `POST /api/v1/recipes/:recipe_id/reviews`
+### `POST /api/v1/recipes/{recipe_id}/reviews`
 
 Create review for a recipe.
 
@@ -257,7 +302,7 @@ Create review for a recipe.
 
 ```json
 {
-  "user_identifier": "user123",
+  "user_identifier": "demo-reader",
   "rating": 5,
   "comment": "Resep yang sangat enak dan mudah dibuat!"
 }
@@ -269,7 +314,7 @@ Create review for a recipe.
 - `rating` - required, must be 1-5
 - `comment` - optional, max 500 chars
 
-##### `PUT /api/v1/reviews/:id`
+### `PUT /api/v1/reviews/{id}`
 
 Update existing review.
 
@@ -287,15 +332,15 @@ Update existing review.
 - `rating` - required, must be 1-5
 - `comment` - optional, max 500 chars
 
-##### `DELETE /api/v1/reviews/:id`
+### `DELETE /api/v1/reviews/{id}`
 
 Delete review.
 
 ---
 
-#### **❤️ Favorites**
+## Favorites
 
-##### `GET /api/v1/favorites`
+### `GET /api/v1/favorites`
 
 Get all favorite recipes by user identifier.
 
@@ -305,8 +350,8 @@ Get all favorite recipes by user identifier.
 
 **Example:**
 
-```bash
-GET /api/v1/favorites?user_identifier=user123
+```http
+GET /api/v1/favorites?user_identifier=demo-reader
 ```
 
 **Response:**
@@ -317,11 +362,11 @@ GET /api/v1/favorites?user_identifier=user123
   "message": "Favorites retrieved successfully",
   "data": [
     {
-      "id": "uuid",
+      "id": "00000000-0000-4000-8000-000000000001",
       "name": "Nasi Goreng",
       "category": "makanan",
-      "description": "...",
-      "image_url": "https://cdn.modlima.fuadfakhruz.id/xxx.jpg",
+      "description": "Nasi goreng dengan telur",
+      "image_url": "https://cdn.example.invalid/xxx.jpg",
       "prep_time": 15,
       "cook_time": 20,
       "servings": 4,
@@ -336,7 +381,7 @@ GET /api/v1/favorites?user_identifier=user123
 }
 ```
 
-##### `POST /api/v1/favorites/toggle`
+### `POST /api/v1/favorites/toggle`
 
 Toggle favorite (add if not exists, remove if exists).
 
@@ -344,8 +389,8 @@ Toggle favorite (add if not exists, remove if exists).
 
 ```json
 {
-  "recipe_id": "uuid",
-  "user_identifier": "user123"
+  "recipe_id": "00000000-0000-4000-8000-000000000001",
+  "user_identifier": "demo-reader"
 }
 ```
 
@@ -363,21 +408,21 @@ Toggle favorite (add if not exists, remove if exists).
 
 ---
 
-#### **📸 Upload**
+## Upload
 
-##### `POST /api/v1/upload`
+### `POST /api/v1/upload`
 
-Upload recipe image to MinIO.
+Upload recipe image. MinIO disebut sebagai penyimpanan dalam dokumen asal, belum diverifikasi.
 
 **Request:**
 
 - Content-Type: `multipart/form-data`
-- Field: `image` (file)
+- Field: `image` (file, required)
 
 **Example (curl):**
 
 ```bash
-curl -X POST http://localhost:18080/api/v1/upload \
+curl -X POST https://api.example.invalid/api/v1/upload \
   -F "image=@photo.jpg"
 ```
 
@@ -388,7 +433,7 @@ curl -X POST http://localhost:18080/api/v1/upload \
   "success": true,
   "message": "Image uploaded successfully",
   "data": {
-    "url": "https://cdn.modlima.fuadfakhruz.id/xxx-xxx-xxx.jpg",
+    "url": "https://cdn.example.invalid/xxx-xxx-xxx.jpg",
     "filename": "xxx-xxx-xxx.jpg"
   }
 }
