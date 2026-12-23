@@ -2,8 +2,10 @@ openapi: 3.1.0
 info:
   title: Modul Lima — Recipe API
   version: 0.1.0
-  description: Documentation draft. Server, authentication and status codes unverified.
-    See README for assumptions.
+  description: Documentation-only draft. No security scheme is specified in the supplied
+    examples. Anonymous requests are an example assumption, not an assertion of access.
+    Status codes, response bodies and authentication have not been verified against
+    a server.
 servers:
 - url: https://api.example.invalid
 paths:
@@ -76,6 +78,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
       operationId: createRecipe
       summary: Create recipe
@@ -87,9 +95,19 @@ paths:
               $ref: '#/components/schemas/CreateRecipe'
       responses:
         2XX:
-          description: Success; exact status unverified
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
         default:
           description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
           content:
             application/json:
               schema:
@@ -118,6 +136,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     put:
       operationId: replaceRecipe
       summary: Replace recipe
@@ -136,9 +160,19 @@ paths:
               $ref: '#/components/schemas/ReplaceRecipe'
       responses:
         2XX:
-          description: Success; exact status unverified
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
         default:
           description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
           content:
             application/json:
               schema:
@@ -161,9 +195,19 @@ paths:
               $ref: '#/components/schemas/PatchRecipe'
       responses:
         2XX:
-          description: Success; exact status unverified
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
         default:
           description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
           content:
             application/json:
               schema:
@@ -183,6 +227,12 @@ paths:
           description: Success; exact status unverified
         default:
           description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
           content:
             application/json:
               schema:
@@ -211,6 +261,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
       operationId: createReview
       summary: Create review
@@ -229,9 +285,19 @@ paths:
               $ref: '#/components/schemas/CreateReview'
       responses:
         2XX:
-          description: Success; exact status unverified
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
         default:
           description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
           content:
             application/json:
               schema:
@@ -255,9 +321,19 @@ paths:
               $ref: '#/components/schemas/ReplaceReview'
       responses:
         2XX:
-          description: Success; exact status unverified
+          description: Illustrative success envelope if a JSON body is returned; unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
         default:
           description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
           content:
             application/json:
               schema:
@@ -277,6 +353,12 @@ paths:
           description: Success; exact status unverified
         default:
           description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
           content:
             application/json:
               schema:
@@ -305,6 +387,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/favorites/toggle:
     post:
       operationId: toggleFavorite
@@ -328,6 +416,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/upload:
     post:
       operationId: uploadImage
@@ -347,6 +441,12 @@ paths:
                 $ref: '#/components/schemas/Uploaded'
         default:
           description: Illustrative error; status unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Illustrative client error; exact code and payload unverified
           content:
             application/json:
               schema:
@@ -808,3 +908,5 @@ components:
       required:
       - success
       - data
+security: []
+x-authentication-status: unknown; no credentials modeled in documentation examples

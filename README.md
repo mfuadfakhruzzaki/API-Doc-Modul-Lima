@@ -6,7 +6,7 @@ Dokumentasi saja, tanpa implementasi server atau persyaratan hosting. [OpenAPI 3
 
 ## Cakupan dan asumsi
 
-13 operasi pada 7 path. `id` dan `recipe_id` di path wajib; keduanya UUID berdasarkan contoh lama. Format path menggunakan `{id}` seperti OpenAPI. `user_identifier` adalah parameter aplikasi, bukan bukti autentikasi. Header autentikasi, batas pagination, satuan waktu persiapan, serta kode HTTP persis belum dikonfirmasi. Contoh sukses dikelompokkan sebagai `2XX` dan kegagalan sebagai `default` di spesifikasi; 400 untuk input salah dan 404 untuk ID tidak ditemukan hanya ilustrasi. Jangan mengasumsikan body DELETE selalu tersedia.
+13 operasi pada 7 path. `id` dan `recipe_id` di path wajib; keduanya UUID berdasarkan contoh lama. Format path menggunakan `{id}` seperti OpenAPI. `user_identifier` adalah parameter aplikasi, bukan bukti autentikasi. Header autentikasi, batas pagination, satuan waktu persiapan, serta kode HTTP persis belum dikonfirmasi. Contoh sukses dikelompokkan sebagai `2XX` dan kegagalan sebagai `4XX`/`default` di spesifikasi; 400 untuk input salah dan 404 untuk ID tidak ditemukan hanya ilustrasi. Jangan mengasumsikan body DELETE selalu tersedia. `security: []` hanya menggambarkan contoh tanpa kredensial; autentikasi server **tidak diketahui**. Sumber tidak mencantumkan lisensi; peringatan lint `info-license` sengaja dilaporkan, bukan diabaikan oleh konfigurasi.
 
 | Kelompok | Metode dan path relatif terhadap `/api/v1` | Input wajib |
 |---|---|---|
@@ -17,11 +17,12 @@ Dokumentasi saja, tanpa implementasi server atau persyaratan hosting. [OpenAPI 3
 
 ## Validasi offline
 
-Python 3.12, di virtual environment baru:
+Python 3.12 (virtual environment baru) dan Node.js 22+ untuk lint. Instalasi paket membutuhkan jaringan; validasi tidak mengirim request ke server resep:
 
 ```sh
 python -m pip install -r requirements.txt
 python -I validate.py
+npx --yes @redocly/cli@2.11.1 lint openapi.yaml
 ```
 
 Validator memeriksa semua contoh JSON, bentuk request/response, rute dan parameter tanpa mengakses API. Hasil normal: `16 JSON examples; 13 operations; 7 paths; OpenAPI valid`.
